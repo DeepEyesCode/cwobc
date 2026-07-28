@@ -5,8 +5,10 @@
 #
 # These bring up the BASE STACK ONLY - no console box and no verification, so
 # the target is not reachable as `target`. Use ../setup.sh for a usable range.
-#   Training:  docker compose up -d
-#   LFX:       docker compose -f docker-compose.yml -f docker-compose.lfx.yml up -d --force-recreate
+#   Training:  docker compose --env-file range.conf up -d
+#   LFX:       docker compose --env-file range.conf -f docker-compose.yml -f docker-compose.lfx.yml up -d --force-recreate
+# Leaving --env-file off is not a shortcut: Compose substitutes blank strings,
+# the range builds cleanly, and every flag and the database password are empty.
 #
 # Single target host. No `platform:` pin -> builds natively for arm64
 # (Apple Silicon) or amd64.

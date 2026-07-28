@@ -39,12 +39,26 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 
+# Every command below is a docker command. Say once, clearly, that the engine
+# is unreachable rather than failing 39 assertions for the same reason.
+if ! docker info >/dev/null 2>&1; then
+  echo "[OTR] FATAL: cannot talk to the Docker engine ('docker info' failed)."
+  echo "[OTR] Start Docker Desktop, OrbStack or colima, then run this again."
+  exit 1
+fi
+
 # Read the published ports out of range.conf (never sourced - it is data, not
 # code) so the readiness probe checks the ports the range is actually on.
-env_get() { sed -n "s/^$1=//p" "$ENVFILE" 2>/dev/null | tail -1 | tr -d "\"'" ; }
+# tr strips quotes and any CR from a Windows round trip; awk takes the first
+# field so an inline comment after the value cannot end up in a URL.
+env_get() { sed -n "s/^$1=//p" "$ENVFILE" 2>/dev/null | tail -1 | tr -d "\"'\r" \
+              | awk '{print $1}' ; }
 WEB1="${WEB1_PORT:-$(env_get WEB1_PORT)}"; WEB1="${WEB1:-80}"
 WEB2="${WEB2_PORT:-$(env_get WEB2_PORT)}"; WEB2="${WEB2:-8080}"
 HOST="localhost"
+# Where a failing assertion's output is parked. OTR_DEBUG=1 replays the first
+# lines of it; after a run the last failure is still in this file.
+CHECKLOG="${TMPDIR:-/tmp}/otr-check.log"
 
 # Compose file sets (single source of truth).
 BASE="--env-file $ENVFILE -f docker-compose.yml"
@@ -72,9 +86,14 @@ remove_console_boxes() {
 
 # Both layers, one verdict. Used by `check` and by every launch.
 verify_range() {
-  local rc=0
-  run_check         || rc=1
-  run_student_path  || rc=1
+  local rc=0 code=0
+  run_check || code=$?
+  [ "$code" -eq 0 ] || rc=1
+  # code 2 means the range is not up at all. All 17 student-path checks would
+  # fail for that one reason and bury the single line that explains it.
+  if [ "$code" -ne 2 ]; then
+    run_student_path || rc=1
+  fi
   echo
   if [ "$rc" -eq 0 ]; then
     echo "[OTR] Range is READY."
@@ -96,35 +115,63 @@ console_up() {
   fi
   ip="$(host_ip)"
   echo "[OTR] Building console box image..."
-  docker build -t otr/console:latest console
+  # Checked explicitly: this function is called as `console_up ... || exit $?`,
+  # and bash turns set -e OFF inside a function on the left of ||.
+  if ! docker build -t otr/console:latest console; then
+    echo "[OTR] FATAL: the console box image failed to build. The build needs internet."
+    return 1
+  fi
   echo "[OTR] Bringing up the ${label} range (console box + target on one network)..."
-  docker compose $files up -d --build $extra
+  if ! docker compose $files up -d --build $extra; then
+    echo "[OTR] FATAL: 'docker compose up' failed. The usual causes are port ${WEB1}"
+    echo "[OTR] or ${WEB2} already in use (change WEB1_PORT / WEB2_PORT in"
+    echo "[OTR] range/${ENVFILE}), or a failed target build."
+    return 1
+  fi
   # Remember the live profile so 'reset' rebuilds the same type. Never fatal:
   # if a previous run used sudo this file is root-owned, and losing the hint is
   # much better than aborting the launch.
-  printf '%s %s\n' "$kind" "$n" > "$STATE" 2>/dev/null \
+  # Braced so a failure to OPEN the file is silenced too: redirections are
+  # applied left to right, so a bare `> "$STATE" 2>/dev/null` still prints.
+  { printf '%s %s\n' "$kind" "$n" > "$STATE"; } 2>/dev/null \
     || echo "[OTR] NOTE: could not write $STATE (root-owned?). reset will default to training, one box."
+  # Console boxes carry no volumes, so replacing one destroys its home
+  # directory: notes, scripts and everything the student has recovered.
+  local existing
+  existing="$(docker ps -a --format '{{.Names}}' | grep -cE '^console-[0-9]+$' || true)"
+  if [ "${existing:-0}" -gt 0 ]; then
+    echo "[OTR] WARNING: ${existing} console box(es) already exist and are about to be"
+    echo "[OTR] REPLACED. Everything in each student's home directory is lost."
+    echo "[OTR] Ctrl-C in the next 5 seconds to keep them."
+    sleep 5
+  fi
   echo "[OTR] Launching ${n} console box(es)..."
   remove_console_boxes
   # Build the login table as we go, but do NOT print it yet - the verification
   # runs first, so its result is always above the credentials.
-  local table=""
+  local table="" boxfail=0
   for i in $(seq 1 "$n"); do
     port=$((2200+i)); name="console-${i}"
-    docker rm -f "$name" >/dev/null 2>&1 || true
-    docker run -d --name "$name" --hostname "$name" \
+    # Only a box that actually started earns a row: handing out a login for a
+    # container that never came up wastes a student's first ten minutes.
+    if docker run -d --name "$name" --hostname "$name" \
       --restart unless-stopped \
       --network otr_net -p "${port}:22" \
       -e STUDENT_USER=student -e "STUDENT_PASS=student${i}" \
-      otr/console:latest >/dev/null
-    table="${table}$(printf '  %-8s %-34s %s' "$i" "ssh student@${ip} -p ${port}" "student${i}")
+      otr/console:latest >/dev/null; then
+      table="${table}$(printf '  %-8s %-34s %s' "$i" "ssh student@${ip} -p ${port}" "student${i}")
 "
+    else
+      echo "[OTR] WARNING: console-${i} did not start. Is port ${port} already in use?"
+      boxfail=1
+    fi
   done
 
   # --- verify before handing anything out ---------------------------------
   echo
   local rc=0
   verify_range || rc=1
+  [ "$boxfail" -eq 0 ] || rc=1
 
   echo
   echo "[OTR] Range configuration: ${label}."
@@ -171,7 +218,7 @@ wait_for_range() {
 
 # ---------------------------------------------------------------------------
 # Readiness probe. Every objective is checked two ways where it matters:
-# the artefact EXISTS, and the __FLAGn__ placeholder is GONE (i.e. start.sh
+# the artifact EXISTS, and the __FLAGn__ placeholder is GONE (i.e. start.sh
 # actually injected the live profile's value). A probe that only proves a file
 # is present will pass on a range nobody can win.
 # ---------------------------------------------------------------------------
@@ -180,8 +227,17 @@ run_check() {
 
   ok()  { printf '  \033[32mPASS\033[0m  %s\n' "$1"; pass=$((pass+1)); }
   bad() { printf '  \033[31mFAIL\033[0m  %s\n' "$1"; fail=$((fail+1)); }
-  # t <description> <function> [args...]   - passes if the function returns 0
-  t()   { local d="$1"; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else bad "$d"; fi; }
+  # t <description> <function> [args...]   - passes if the function returns 0.
+  # Output is parked in $CHECKLOG rather than discarded: OTR_DEBUG=1 replays the
+  # first lines of a failing check, which is the whole diagnostic budget
+  # otherwise. A redirect, not $( ), so the assertion stays in this shell.
+  t()   { local d="$1"; shift
+          if "$@" >"$CHECKLOG" 2>&1; then ok "$d"
+          else bad "$d"
+               if [ -n "${OTR_DEBUG:-}" ]; then
+                 head -5 "$CHECKLOG" | sed 's/^/          /'
+               fi
+          fi; }
 
   running()  { docker ps --format '{{.Names}}' | grep -qx "$1"; }
   tgt()      { docker exec target sh -c "$1"; }
@@ -209,9 +265,11 @@ run_check() {
   obj5_flag()     { tgt 'test -s /flag/user.txt' && ! tgt 'grep -q __FLAG /flag/user.txt'; }
   obj5_upload()   { docker exec -u www-data target test -w \
                       /var/www/administrator/administrator/uploads; }
-  obj6_suid()     { tgt 'ls -l /bin/bahs' | grep -q '^-rws.* root '; }
-  obj6_locked()   { tgt 'test -e /flag/root.txt' \
-                      && ! docker exec -u www-data target cat /flag/root.txt; }
+  obj6_suid()     { tgt 'stat -c "%a %U" /bin/bahs' | grep -qx '4755 root'; }
+  # Reading user.txt first proves the exec itself works, so a failed exec can no
+  # longer be mistaken for "www-data was denied" on a root.txt anyone can read.
+  obj6_locked()   { docker exec -u www-data target cat /flag/user.txt >/dev/null 2>&1 \
+                      && ! docker exec -u www-data target cat /flag/root.txt >/dev/null 2>&1; }
   obj6_flag()     { tgt 'test -s /flag/root.txt' && ! tgt 'grep -q __FLAG /flag/root.txt'; }
 
   # --- console box: the student toolset must actually run, not just exist ---
@@ -226,9 +284,9 @@ run_check() {
   echo "[OTR] Readiness check (six objectives), ports ${WEB1}/${WEB2}..."
   if ! running target; then
     echo "  [OTR] 'target' is not running. Bring the range up first: ./setup.sh"
-    return 1
+    return 2
   fi
-  wait_for_range || true
+  wait_for_range "${OTR_WAIT:-90}" || true
   echo "-- containers --"
   t "target is running"                        running target
   t "console-1 is running"                     running console-1
@@ -284,7 +342,15 @@ run_student_path() {
 
   ok()   { printf '  \033[32mPASS\033[0m  %s\n' "$1"; pass=$((pass+1)); }
   bad()  { printf '  \033[31mFAIL\033[0m  %s\n' "$1"; fail=$((fail+1)); }
-  t()    { local d="$1"; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else bad "$d"; fi; }
+  # NOT a command substitution: sp5_locate sets BOOK_ID and SHELL_URL, and the
+  # objective 5 and 6 checks read them. A subshell would discard both.
+  t()    { local d="$1"; shift
+           if "$@" >"$CHECKLOG" 2>&1; then ok "$d"
+           else bad "$d"
+                if [ -n "${OTR_DEBUG:-}" ]; then
+                  head -5 "$CHECKLOG" | sed 's/^/          /'
+                fi
+           fi; }
 
   # Run a student script on the console box; extra args land in $1, $2, ...
   con() { docker exec -i console-1 sh -s -- "$@"; }
@@ -356,6 +422,9 @@ EOF
   }
   sp4_crack() {
     local h
+    # The \b boundaries are load-bearing, not decoration: without them this can
+    # match the first 32 characters of a LONGER hex run in sqlmap's output and
+    # hand hashcat a hash that was never in rockyou. BSD grep honors \b too.
     h="$(con <<'EOF' 2>&1 | grep -oE '\b[0-9a-f]{32}\b' | head -1
 sqlmap -u "http://target/detail.php?id=1" -D administrator -T users -C password --dump --batch
 EOF
@@ -382,8 +451,12 @@ curl -s -b "$1" -F title=OTRPROBE -F author=OTRPROBE -F description=probe -F ima
 EOF
   }
   sp5_locate() {
-    BOOK_ID="$(con <<'EOF' | tail -1 | tr -dc '0-9'
-curl -s http://target/ | grep -o 'detail.php?id=[0-9]*'
+    # Find the probe's OWN catalog row by its title. Taking the last row instead
+    # would latch onto whatever was uploaded most recently, which during a class
+    # is a student's web shell - the probe would then pass on their work and
+    # delete it in the cleanup below.
+    BOOK_ID="$(con <<'EOF' | head -1 | tr -dc '0-9'
+curl -s http://target/ | grep -o '<tr><td>[0-9]*</td><td>OTRPROBE</td>'
 EOF
 )"
     [ -n "$BOOK_ID" ] || return 1
@@ -461,10 +534,11 @@ EOF
   con "$JAR" <<'EOF' >/dev/null 2>&1 || true
 rm -f "$1" /tmp/otr-probe-shell.php /tmp/otr-probe-hash
 EOF
-  # Remove only the shell this probe uploaded. A blanket wipe of the upload
-  # directory would delete every student's foothold mid-class, and the empty
-  # index.php in there is half of what keeps that directory from listing (the
-  # vhost dropping Options Indexes is the other half) - leave both alone.
+  # Remove only the shell this probe uploaded: SHELL_URL is set exclusively
+  # from the OTRPROBE row, so it can never name a student's file. A blanket wipe
+  # of the upload directory would delete every student's foothold mid-class, and
+  # the empty index.php in there is half of what keeps that directory from
+  # listing (the vhost dropping Options Indexes is the other half) - leave both.
   if [ -n "$SHELL_URL" ]; then
     docker exec target sh -c \
       "rm -f /var/www/administrator/administrator/uploads/${SHELL_URL##*/}" \
@@ -485,7 +559,7 @@ case "${1:-training}" in
   lfx)       console_up lfx 1 || exit $? ;;              # live-fire: always exactly one console box
   check)     verify_range ;;
   reset)
-    read -r prof boxes < "$STATE" 2>/dev/null || true
+    { read -r prof boxes < "$STATE"; } 2>/dev/null || true
     case "$prof"  in lfx|training) ;; *) prof="training" ;; esac
     case "$boxes" in ''|*[!0-9]*)  boxes=1 ;; esac
     echo "[OTR] Resetting to a fresh ${prof} range with ${boxes} console box(es) (matching what was live)..."

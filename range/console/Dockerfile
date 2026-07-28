@@ -5,10 +5,13 @@
 # Build:  docker build -t otr/console:latest console
 # (the ./setup.sh launcher does this for you)
 #
-# EVERY external input below is PINNED. Do not replace a pin with `master` or
-# `latest`: this image is rebuilt at a field site the morning of the live-fire,
-# and an upstream change on the day is an exercise-stopper. The build needs
-# working internet - build and test the image BEFORE you travel.
+# The three inputs that move fastest are PINNED below: the dirsearch tag, the
+# LinPEAS release and the SecLists commit. Do not replace a pin with `master`
+# or `latest`: this image is rebuilt at a field site the morning of the
+# live-fire, and an upstream change on the day is an exercise-stopper. The
+# base image, the apt set and the pip requirements are NOT pinned and can
+# still drift, which is the other reason to build and test this image BEFORE
+# you travel. The build needs working internet.
 FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive

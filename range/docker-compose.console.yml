@@ -5,7 +5,7 @@
 #   otr_net : console box(es) + target   (target aliased as "target")
 #
 # Used by:  ./setup.sh [N]  (training, N console boxes)  and  ./setup.sh lfx (one box)
-#   docker compose -f docker-compose.yml -f docker-compose.console.yml up -d
+#   docker compose --env-file range.conf -f docker-compose.yml -f docker-compose.console.yml up -d
 # Then the launcher attaches per-student console containers to otr_net.
 
 services:

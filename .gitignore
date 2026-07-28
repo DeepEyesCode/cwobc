@@ -30,9 +30,8 @@ range/.otr_profile
 .env
 *.env
 
-# --- Document build (maintainer only, not distributed) ---
-# tools/ regenerates the three docs/*.html exports from their markdown sources.
-# The exports themselves ARE committed and shipped - instructors read and print
-# them offline. The generator is deliberately not: the documents are rebuilt by
-# the maintainer, not by whoever holds a copy.
+# --- Maintainer scratch, not distributed ---
+# The four docs/*.html files ARE the documents: they are authored and edited
+# directly, committed and shipped, and instructors read and print them offline.
+# tools/ stays ignored so a maintainer's local scratch never reaches a package.
 tools/

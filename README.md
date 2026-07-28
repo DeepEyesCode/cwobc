@@ -42,7 +42,7 @@ their six steps to MITRE ATT&CK.
 
 ## Requirements
 
-- macOS (Apple Silicon or Intel), Linux, or Windows
+- macOS (Apple Silicon or Intel), Linux, or Windows via WSL2 (`setup.sh` is a bash script)
 - A Docker engine with Compose v2 ([Docker Desktop](https://www.docker.com/products/docker-desktop/), [OrbStack](https://orbstack.dev/) or [Colima](https://github.com/abiosoft/colima)) up and running (`docker info` succeeds)
 - Internet access for the first build
 
@@ -88,11 +88,15 @@ These bring up the **base stack only**: no console box and no verification. Stud
 cannot reach the target as `target` from one of these; use `./setup.sh` for a usable
 range.
 
+`range.conf` is not named `.env`, so Compose does not read it on its own. Every
+command below has to pass `--env-file range.conf`; without it Compose substitutes
+blank strings and the range comes up with no flags and no database password.
+
 ```bash
 cd range
-docker compose up -d --build                                                    # TRAINING
-docker compose -f docker-compose.yml -f docker-compose.lfx.yml up -d --build --force-recreate   # LFX
-docker compose -f docker-compose.yml -f docker-compose.lfx.yml down             # tear down
+docker compose --env-file range.conf up -d --build                                                  # TRAINING
+docker compose --env-file range.conf -f docker-compose.yml -f docker-compose.lfx.yml up -d --build --force-recreate   # LFX
+docker compose --env-file range.conf -f docker-compose.yml -f docker-compose.lfx.yml down           # tear down
 ```
 </details>
 
@@ -119,7 +123,7 @@ recovered flag strings differ. Flags are injected from environment variables at
 container start, so switching profiles never requires editing source.
 
 - **Training** values live in `range/range.conf` (format `OTR-N{hash}`).
-- **LFX** values live in `range/docker-compose.lfx.yml` (recovered-intel artifacts, e.g. `GRID:38.8977N,77.0365W//CALLSIGN:NIGHTJACKAL`).
+- **LFX** values live in `range/docker-compose.lfx.yml` (recovered-intel artifacts: grid references, callsigns, credentials and a launch authorization).
 
 ## Course documents
 
@@ -132,8 +136,8 @@ container start, so switching profiles never requires editing source.
 | [slides/](slides/) | Instructors | 23 module decks, numbered *day.period* |
 
 Each document is a self-contained `.html`: open it in any browser, print it, or read it offline. No other files are needed.
-`docs/media/` holds the two diagrams the documents inline, plus the Deep Eyes brand
-sheet, the logos and the course poster. Nothing in the range depends on it.
+`docs/media/` holds the diagrams the documents inline, including the student variant of
+the attack chain, plus the Deep Eyes brand sheet, the logos and the course poster. Nothing in the range depends on it.
 
 ## Troubleshooting
 

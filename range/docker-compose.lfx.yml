@@ -2,7 +2,7 @@
 # Operator Training Range (OTR) - LFX (Live-Fire Exercise) OVERRIDE
 # Swaps training flags for recovered "enemy intel" pseudo-secrets.
 # Merge on top of the base file:
-#   docker compose -f docker-compose.yml -f docker-compose.lfx.yml up -d --force-recreate
+#   docker compose --env-file range.conf -f docker-compose.yml -f docker-compose.lfx.yml up -d --force-recreate
 # environment keys defined here win over the base file (per-key merge).
 # ============================================================================
 services:

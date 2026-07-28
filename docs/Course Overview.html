@@ -99,7 +99,7 @@ body{margin:0;background:#E7E4DC;color:#232B33;font-family:Inter,system-ui,sans-
 <h2 id="foreword">Foreword</h2>
 <p>This Program of Instruction (POI) establishes the schedule, content and standards for the Cyber Warfare Operator Basic Course (CWOBC). It is issued by the Deep Eyes Applications Group and applies to all instructors and students assigned to the course.</p>
 <p>The CWOBC qualifies entry-level personnel to execute a complete authorized web-application breach (reconnaissance through privilege escalation to root) and to apply that attack cycle on-objective during tactical field operations. The course assumes no prior cyber background. Instruction builds from first principles, defines every term in plain language, and is taught instructor-led, step by step. Trainees learn the attack cycle by performing it on a closed practice range, then prove it under pressure in a field exercise.</p>
-<p>The rules that govern this work are stated in full at §1.4 and Annex B, and are taught as a gated block on Day 1 before any student touches a keyboard. They apply throughout.</p>
+<p>The rules that govern this work are summarized at §1.4 Conduct and Authority, stated in full at Annex B, and taught as a gated block at lesson 1.2 on Day 1, before any student touches a keyboard. They apply throughout.</p>
 <p>Direct questions and recommended changes to:</p>
 <p><strong>Course Director, Cyber Warfare Operator Basic Course</strong>
 <strong>Deep Eyes Applications Group</strong></p>
@@ -149,9 +149,10 @@ body{margin:0;background:#E7E4DC;color:#232B33;font-family:Inter,system-ui,sans-
   <text class="t-mono" x="374" y="116" font-weight="700" font-size="16" fill="#E8A317">console</text>
   <text x="374" y="134" font-size="10.5" fill="#7E8A97">Debian box · one per student</text>
   <line x1="374" y1="146" x2="552" y2="146" stroke="#2A313C"/>
-  <text x="374" y="166" font-size="10.5" fill="#F4F1EA">Toolset preloaded:</text>
-  <text class="t-mono" x="374" y="184" font-size="10" fill="#B9C2CC">nmap · sqlmap · hashcat</text>
-  <text class="t-mono" x="374" y="200" font-size="10" fill="#B9C2CC">dirsearch · hashcat · LinPEAS</text>
+  <text x="374" y="162" font-size="10.5" fill="#F4F1EA">Toolset preloaded:</text>
+  <text class="t-mono" x="374" y="178" font-size="10" fill="#B9C2CC">nmap · curl · dirsearch</text>
+  <text class="t-mono" x="374" y="192" font-size="10" fill="#B9C2CC">sqlmap · hashcat · nc</text>
+  <text class="t-mono" x="374" y="206" font-size="10" fill="#B9C2CC">python3 · LinPEAS</text>
   <text x="374" y="220" font-size="10.5" fill="#7E8A97">reverse shells land here</text>
 
   <!-- arrow console->target -->
@@ -722,7 +723,7 @@ injection and 30 for the cracking (Instructor Workbook §11.1).</p>
 <li><strong>SOC:</strong> Security Operations Center, the team that watches for attacks.</li>
 </ul>
 <p><strong>Instructor notes</strong></p>
-<p>The key lesson linking attack and defense: every action you take is recorded somewhere. This is the only period where the ATT&amp;CK mapping is taught, and the Student Workbook reflection sheet asks students to record it. Make sure they do. The mapping is on the deck and in Instructor Workbook §12.</p>
+<p>The key lesson linking attack and defense: every action you take is recorded somewhere. This is the only period where the ATT&amp;CK mapping is taught, and the Student Workbook reflection sheet asks students to record it. Make sure they do. The mapping is on the deck and in Instructor Workbook §12. If this period is dropped, issue the mapping during the Day-4 consolidation instead: the Day-5 after-action review expects students to have it.</p>
 <p><strong>Tools</strong></p>
 <p>Reading the log files on the target.</p>
 <h4 id="36-attacks-that-break-things-critical-infrastructure">3.6 Attacks That Break Things (Critical Infrastructure)</h4>
@@ -1014,8 +1015,8 @@ injection and 30 for the cracking (Instructor Workbook §11.1).</p>
 <h3 id="61-per-student">6.1 Per Student</h3>
 <ul>
 <li>Any computer with an SSH client (built into Windows, macOS and Linux). Students connect to a preconfigured console box, so no attack tools are installed locally.</li>
-<li>Access to the OTR, plus printed checklists, key-term sheets and the range map (from the Instructor Workbook).</li>
-<li>A step-by-step handout for each lab so no one falls behind.</li>
+<li>A printed copy of the Student Workbook: ROE acknowledgment, objective capture sheets, quick reference, operator report and the Day-5 mission card.</li>
+<li>Access to the OTR, plus the one-page range map printed from the Instructor Workbook. Print that page only: the rest of that workbook is the solution.</li>
 </ul>
 <h3 id="62-classroom">6.2 Classroom</h3>
 <ul>
@@ -1159,7 +1160,7 @@ injection and 30 for the cracking (Instructor Workbook §11.1).</p>
 <h3 id="annex-d-references-and-lineage">Annex D: References and Lineage</h3>
 <p>The OTR was built and is maintained by the Deep Eyes Applications Group in a dedicated internal repository.</p>
 <ul>
-<li>OTR repository (Deep Eyes Applications Group): <em>https://github.com/DeepEyesCode/Cyber-Warfare-Operator-Basic-Course</em></li>
+<li>OTR repository (Deep Eyes Applications Group): <em>DeepEyesCode/cwobc</em> (private; access through the Course Director)</li>
 <li>MITRE ATT&amp;CK, catalog of attacker techniques: https://attack.mitre.org/</li>
 <li>OWASP Top 10, most common website weaknesses: https://owasp.org/Top10/</li>
 <li>NIST, first finalized post-quantum encryption standards, August 2024 (cited at 4.4): https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards</li>

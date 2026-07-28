@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CWOBC figure: six-objective-attack-chain (STUDENT variant) -->
+<!-- Objective 2 resolves to a path and objective 6 to a mechanism. Naming
+     either one here hands a student the answer to a lab they have not run
+     yet, so this variant says what the stage is, not how it ends. The full
+     figure stays in the Course Overview and the Instructor Workbook. -->
+<!-- figcaption: The six-objective attack chain: reconnaissance through privilege escalation to root. -->
+<svg viewBox="0 0 940 250" xmlns="http://www.w3.org/2000/svg" width="940" height="250" role="img" aria-labelledby="t-six-objective-attack-chain d-six-objective-attack-chain">
+  <title id="t-six-objective-attack-chain">The six-objective attack chain: reconnaissance through privilege escalation to root.</title>
+  <desc id="d-six-objective-attack-chain">The six-objective attack chain: reconnaissance through privilege escalation to root.</desc>
+  <!-- STANDALONE-ONLY:BEGIN  (stripped when this figure is inlined into the HTML,
+       where these rules come from the document's .fig stylesheet instead) -->
+  <style>
+    .card{fill:#131820;stroke:#2A313C;}
+    .cardg{fill:#131820;stroke:#6b5212;}
+    .t-os{font-family:Oswald,'DejaVu Sans',sans-serif;}
+    .t-mono{font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;}
+    text{font-family:Inter,'DejaVu Sans',sans-serif;}
+  </style>
+  <rect width="100%" height="100%" fill="#0C0F14"/>
+  <!-- STANDALONE-ONLY:END -->
+
+  <defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#E8A317"/></marker></defs>
+  <!-- day groupings -->
+  <g font-family="Oswald" font-size="10.5" font-weight="600" letter-spacing="2" fill="#7E8A97">
+    <text x="149" y="26" text-anchor="middle">DAY 1</text>
+    <text x="546" y="26" text-anchor="middle">DAY 2</text>
+    <text x="858" y="26" text-anchor="middle">DAY 3</text>
+  </g>
+  <g stroke="#2A313C"><line x1="40" y1="34" x2="258" y2="34"/><line x1="285" y1="34" x2="790" y2="34"/><line x1="817" y1="34" x2="900" y2="34"/></g>
+
+  <!-- spine -->
+  <line x1="70" y1="120" x2="870" y2="120" stroke="#2A313C" stroke-width="2"/>
+  <!-- nodes -->
+  <g>
+    <!-- positions -->
+    <!-- 1 -->
+    <g transform="translate(78,120)">
+      <line x1="22" y1="0" x2="134" y2="0" stroke="#E8A317" stroke-width="2" marker-end="url(#ah2)"/>
+      <circle r="21" fill="#E8A317"/><text class="t-os" y="7" text-anchor="middle" font-weight="700" font-size="20" fill="#0C0F14">1</text>
+      <rect x="-42" y="-58" width="84" height="19" rx="9" fill="#171C24" stroke="#2A313C"/><text class="t-mono" y="-45" text-anchor="middle" font-size="9.5" fill="#E8A317">FLAG1</text>
+      <text class="t-os" y="44" text-anchor="middle" font-weight="600" font-size="13" fill="#F4F1EA">Recon</text>
+      <text y="60" text-anchor="middle" font-size="9" fill="#7E8A97">source · headers</text>
+      <text y="72" text-anchor="middle" font-size="9" fill="#7E8A97">:8080 service</text>
+    </g>
+    <!-- 2 -->
+    <g transform="translate(234,120)">
+      <line x1="22" y1="0" x2="134" y2="0" stroke="#E8A317" stroke-width="2" marker-end="url(#ah2)"/>
+      <circle r="21" fill="#E8A317"/><text class="t-os" y="7" text-anchor="middle" font-weight="700" font-size="20" fill="#0C0F14">2</text>
+      <rect x="-42" y="-58" width="84" height="19" rx="9" fill="#171C24" stroke="#2A313C"/><text class="t-mono" y="-45" text-anchor="middle" font-size="9.5" fill="#E8A317">FLAG2</text>
+      <text class="t-os" y="44" text-anchor="middle" font-weight="600" font-size="13" fill="#F4F1EA">Web Enum</text>
+      <text y="60" text-anchor="middle" font-size="9" fill="#7E8A97">find hidden</text>
+      <text y="72" text-anchor="middle" font-size="9" fill="#7E8A97">admin area</text>
+    </g>
+    <!-- 3 -->
+    <g transform="translate(390,120)">
+      <line x1="22" y1="0" x2="134" y2="0" stroke="#E8A317" stroke-width="2" marker-end="url(#ah2)"/>
+      <circle r="21" fill="#E8A317"/><text class="t-os" y="7" text-anchor="middle" font-weight="700" font-size="20" fill="#0C0F14">3</text>
+      <rect x="-42" y="-58" width="84" height="19" rx="9" fill="#171C24" stroke="#2A313C"/><text class="t-mono" y="-45" text-anchor="middle" font-size="9.5" fill="#E8A317">FLAG3</text>
+      <text class="t-os" y="44" text-anchor="middle" font-weight="600" font-size="13" fill="#F4F1EA">SQL Injection</text>
+      <text y="60" text-anchor="middle" font-size="9" fill="#7E8A97">dump the admin</text>
+      <text y="72" text-anchor="middle" font-size="9" fill="#7E8A97">record</text>
+    </g>
+    <!-- 4 -->
+    <g transform="translate(546,120)">
+      <line x1="22" y1="0" x2="134" y2="0" stroke="#E8A317" stroke-width="2" marker-end="url(#ah2)"/>
+      <circle r="21" fill="#E8A317"/><text class="t-os" y="7" text-anchor="middle" font-weight="700" font-size="20" fill="#0C0F14">4</text>
+      <rect x="-42" y="-58" width="84" height="19" rx="9" fill="#171C24" stroke="#2A313C"/><text class="t-mono" y="-45" text-anchor="middle" font-size="9.5" fill="#E8A317">FLAG4</text>
+      <text class="t-os" y="44" text-anchor="middle" font-weight="600" font-size="13" fill="#F4F1EA">Crack &amp; Log In</text>
+      <text y="60" text-anchor="middle" font-size="9" fill="#7E8A97">crack MD5,</text>
+      <text y="72" text-anchor="middle" font-size="9" fill="#7E8A97">enter panel</text>
+    </g>
+    <!-- 5 -->
+    <g transform="translate(702,120)">
+      <line x1="22" y1="0" x2="134" y2="0" stroke="#E8A317" stroke-width="2" marker-end="url(#ah2)"/>
+      <circle r="21" fill="#E8A317"/><text class="t-os" y="7" text-anchor="middle" font-weight="700" font-size="20" fill="#0C0F14">5</text>
+      <rect x="-42" y="-58" width="84" height="19" rx="9" fill="#171C24" stroke="#2A313C"/><text class="t-mono" y="-45" text-anchor="middle" font-size="9.5" fill="#E8A317">FLAG5</text>
+      <text class="t-os" y="44" text-anchor="middle" font-weight="600" font-size="13" fill="#F4F1EA">Foothold</text>
+      <text y="60" text-anchor="middle" font-size="9" fill="#7E8A97">web shell →</text>
+      <text class="t-mono" y="72" text-anchor="middle" font-size="8.5" fill="#7E8A97">user.txt</text>
+    </g>
+    <!-- 6 -->
+    <g transform="translate(858,120)">
+      <circle r="21" fill="#E8A317"/><text class="t-os" y="7" text-anchor="middle" font-weight="700" font-size="20" fill="#0C0F14">6</text>
+      <rect x="-42" y="-58" width="84" height="19" rx="9" fill="#171C24" stroke="#2A313C"/><text class="t-mono" y="-45" text-anchor="middle" font-size="9.5" fill="#E8A317">FLAG6</text>
+      <text class="t-os" y="44" text-anchor="middle" font-weight="600" font-size="13" fill="#F4F1EA">Privilege Esc</text>
+      <text y="60" text-anchor="middle" font-size="9" fill="#7E8A97">escalate →</text>
+      <text class="t-mono" y="72" text-anchor="middle" font-size="8.5" fill="#7E8A97">root.txt</text>
+    </g>
+  </g>
+</svg>
