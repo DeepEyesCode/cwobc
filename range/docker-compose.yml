@@ -1,0 +1,32 @@
+# ============================================================================
+# Operator Training Range (OTR)
+# Base stack = TRAINING mode (objective flags come from range.conf, which the
+# launcher passes with --env-file; Compose will not find it on its own).
+#
+# These bring up the BASE STACK ONLY - no console box and no verification, so
+# the target is not reachable as `target`. Use ../setup.sh for a usable range.
+#   Training:  docker compose up -d
+#   LFX:       docker compose -f docker-compose.yml -f docker-compose.lfx.yml up -d --force-recreate
+#
+# Single target host. No `platform:` pin -> builds natively for arm64
+# (Apple Silicon) or amd64.
+# ============================================================================
+services:
+  target:
+    build:
+      context: target
+      dockerfile: Dockerfile
+    image: otr/target:latest
+    container_name: target
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      FLAG1:  ${FLAG1}
+      FLAG2:  ${FLAG2}
+      FLAG3:  ${FLAG3}
+      FLAG4:  ${FLAG4}
+      FLAG5:  ${FLAG5}
+      FLAG6:  ${FLAG6}
+    ports:
+      - "${WEB1_PORT:-80}:80"
+      - "${WEB2_PORT:-8080}:8080"
+    restart: unless-stopped

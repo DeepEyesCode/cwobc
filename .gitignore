@@ -1,0 +1,38 @@
+# --- OS / editor junk ---
+.DS_Store
+*.swp
+*~
+*.tmp
+.~lock.*#
+
+# --- Python build artifacts ---
+__pycache__/
+*.py[cod]
+*.pyo
+
+# --- Logs ---
+*.log
+
+# --- Range runtime state (per-machine, never commit) ---
+# setup.sh writes this to remember which profile (training/lfx) is live so
+# 'reset' rebuilds the same type. Transient state, not part of the course.
+range/.otr_profile
+
+# --- Range config (intentionally tracked) ---
+# range/range.conf holds the range's lab passwords and flag values. This is a
+# closed, deliberately-vulnerable TEST range: instructors need these values to
+# stand the lab up, so it IS committed on purpose. (Never reuse these passwords
+# outside the range.)
+#
+# It is deliberately NOT called .env. A hidden file is silently dropped by a
+# browser upload or an unzip, and the range then builds with blank flags. The
+# launcher passes it to Compose with --env-file.
+.env
+*.env
+
+# --- Document build (maintainer only, not distributed) ---
+# tools/ regenerates the three docs/*.html exports from their markdown sources.
+# The exports themselves ARE committed and shipped - instructors read and print
+# them offline. The generator is deliberately not: the documents are rebuilt by
+# the maintainer, not by whoever holds a copy.
+tools/

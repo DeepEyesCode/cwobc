@@ -1,0 +1,23 @@
+
+==================================================================
+  OPERATOR TRAINING RANGE  -  CONSOLE
+------------------------------------------------------------------
+  Target (the enemy host):
+      http://target            bookstore        (port 80)
+      http://target:8080       admin host / admin panel
+      http://target:8080/administrator/
+
+  Wordlists:
+      /usr/share/wordlists/rockyou.txt     (password cracking)
+      /usr/share/wordlists/common.txt      (content discovery)
+
+  LinPEAS (privilege escalation):
+      /opt/linpeas.sh
+      Serve it to the target:  cd /opt && python3 -m http.server 8000
+
+  Reverse shells:
+      Your IP on the range:    hostname -I
+      Listener:                nc -lvnp 4444
+
+  Tools: nmap curl dirsearch sqlmap hashcat nc python3
+==================================================================

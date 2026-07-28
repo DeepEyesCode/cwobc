@@ -1,0 +1,16 @@
+# ============================================================================
+# Operator Training Range (OTR) - LFX (Live-Fire Exercise) OVERRIDE
+# Swaps training flags for recovered "enemy intel" pseudo-secrets.
+# Merge on top of the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.lfx.yml up -d --force-recreate
+# environment keys defined here win over the base file (per-key merge).
+# ============================================================================
+services:
+  target:
+    environment:
+      FLAG1:  "GRID:38.8977N,77.0365W//CALLSIGN:NIGHTJACKAL"
+      FLAG2:  "C2-PORTAL//OVERLORD-ACTUAL"
+      FLAG3:  "EXFIL-MANIFEST//BLACKVAULT-DELTA"
+      FLAG4:  "OPER-CRED//svc_admin:Pyongyang2026"
+      FLAG5:  "FOOTHOLD//GHILLIE-7-CONFIRMED"
+      FLAG6:  "ROOT-AUTH//LAUNCH-CODE:DELTA-9-9-ZULU-CHARLIE"

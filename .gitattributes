@@ -1,2 +1,36 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalize line endings: store text as LF in the repo and check out as LF on
+# every OS. Prevents stray carriage returns (\r) from breaking shell scripts,
+# config values, or HTTP headers.
+* text=auto eol=lf
+
+# Things that MUST be LF - a single \r here breaks execution or injects a CR:
+*.sh        text eol=lf
+*.bash      text eol=lf
+*.conf      text eol=lf
+*.env       text eol=lf
+*.conf      text eol=lf
+*.cnf       text eol=lf
+*.sql       text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.php       text eol=lf
+*.py        text eol=lf
+*.c         text eol=lf
+*.md        text eol=lf
+Dockerfile  text eol=lf
+
+# Binary assets - never normalize (line-ending conversion would corrupt them):
+*.pptx      binary
+*.docx      binary
+*.xlsx      binary
+*.pdf       binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.tar       binary
+*.tar.gz    binary
+*.tgz       binary
+*.gz        binary
+*.zip       binary

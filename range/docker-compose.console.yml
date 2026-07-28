@@ -1,0 +1,20 @@
+# Operator Training Range (OTR) - Console overlay
+# Puts the SSH console box(es) and the target on one network so students reach
+# the target by the alias "target".
+#
+#   otr_net : console box(es) + target   (target aliased as "target")
+#
+# Used by:  ./setup.sh [N]  (training, N console boxes)  and  ./setup.sh lfx (one box)
+#   docker compose -f docker-compose.yml -f docker-compose.console.yml up -d
+# Then the launcher attaches per-student console containers to otr_net.
+
+services:
+  target:
+    networks:
+      otr_net:
+        aliases:
+          - target
+
+networks:
+  otr_net:
+    name: otr_net
